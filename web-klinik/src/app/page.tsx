@@ -709,7 +709,8 @@ export default function PageHome() {
             <div className="rounded-3xl overflow-hidden shadow-xl border border-slate-200 h-[400px]">
               <iframe title="Lokasi Klinik"
                 src={getMapEmbedUrl(settings.mapsUrl, settings.mapsEmbed, settings.address)}
-                className="w-full h-full border-0" loading="lazy" />
+                className="w-full h-full border-0" loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade" />
             </div>
           </div>
         </div>
