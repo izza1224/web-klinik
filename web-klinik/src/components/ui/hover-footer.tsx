@@ -215,9 +215,24 @@ export function HoverFooter({ settings = defaultSettings }: { settings?: SiteSet
     },
   ];
 
+  const sanitizeExternalUrl = (raw?: string): string | undefined => {
+    if (!raw) return undefined;
+    try {
+      const parsed = new URL(raw.trim());
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.toString();
+      }
+      return undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
   // Social Links
-  const hasFb = Boolean(currentSettings.socialLinks?.facebook && currentSettings.socialLinks.facebook.trim() !== "" && currentSettings.socialLinks.facebook !== "#");
-  const hasIg = Boolean(currentSettings.socialLinks?.instagram && currentSettings.socialLinks.instagram.trim() !== "" && currentSettings.socialLinks.instagram !== "#");
+  const safeFb = sanitizeExternalUrl(currentSettings.socialLinks?.facebook);
+  const safeIg = sanitizeExternalUrl(currentSettings.socialLinks?.instagram);
+  const hasFb = Boolean(safeFb);
+  const hasIg = Boolean(safeIg);
 
   const socialLinks = [
     {
@@ -229,13 +244,13 @@ export function HoverFooter({ settings = defaultSettings }: { settings?: SiteSet
     {
       icon: <InstagramIcon size={18} />,
       label: "Instagram",
-      href: hasIg ? currentSettings.socialLinks.instagram : undefined,
+      href: safeIg,
       active: hasIg,
     },
     {
       icon: <FacebookIcon size={18} />,
       label: "Facebook",
-      href: hasFb ? currentSettings.socialLinks.facebook : undefined,
+      href: safeFb,
       active: hasFb,
     },
     {
