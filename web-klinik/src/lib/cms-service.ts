@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, increment } from "firebase/firestore";
 import { db } from "./firebase";
 import {
   defaultSettings,
@@ -152,5 +152,96 @@ export async function seedAllDefaultData(): Promise<{ success: boolean; message:
       success: false,
       message: `Gagal mengunggah data: ${err?.message || "Terjadi kesalahan"}`,
     };
+  }
+}
+
+// ============================================================================
+// 📊 ANALYTICS TRACKING (WEB PENGUNJUNG -> FIRESTORE)
+// ============================================================================
+const DOC_ANALYTICS = "analytics/summary";
+
+function getLocalDateKey(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export async function trackVisit(): Promise<void> {
+  if (!db || typeof window === "undefined") return;
+  try {
+    const todayKey = getLocalDateKey();
+    const sessionKey = `hc_visited_${todayKey}`;
+    if (sessionStorage.getItem(sessionKey)) return;
+    sessionStorage.setItem(sessionKey, "1");
+
+    const isMobile = window.innerWidth < 768;
+    await setDoc(
+      doc(db, DOC_ANALYTICS),
+      {
+        totalVisits: increment(1),
+        mobileVisits: increment(isMobile ? 1 : 0),
+        desktopVisits: increment(isMobile ? 0 : 1),
+        dailyVisits: {
+          [todayKey]: increment(1),
+        },
+        lastUpdatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn("Analytics trackVisit skipped:", err);
+  }
+}
+
+export async function trackWaClick(): Promise<void> {
+  if (!db) return;
+  try {
+    await setDoc(
+      doc(db, DOC_ANALYTICS),
+      {
+        waClicks: increment(1),
+        lastUpdatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn("Analytics trackWaClick skipped:", err);
+  }
+}
+
+export async function trackMapClick(): Promise<void> {
+  if (!db) return;
+  try {
+    await setDoc(
+      doc(db, DOC_ANALYTICS),
+      {
+        mapClicks: increment(1),
+        lastUpdatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn("Analytics trackMapClick skipped:", err);
+  }
+}
+
+export async function trackServiceClick(serviceTitle: string): Promise<void> {
+  if (!db || !serviceTitle) return;
+  try {
+    const safeKey = serviceTitle.replace(/[./#$[\]]/g, "-").trim() || "Layanan";
+    await setDoc(
+      doc(db, DOC_ANALYTICS),
+      {
+        waClicks: increment(1),
+        serviceClicks: {
+          [safeKey]: increment(1),
+        },
+        lastUpdatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn("Analytics trackServiceClick skipped:", err);
   }
 }
