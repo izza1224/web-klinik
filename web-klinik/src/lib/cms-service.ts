@@ -173,7 +173,6 @@ export async function trackVisit(): Promise<void> {
     const todayKey = getLocalDateKey();
     const sessionKey = `hc_visited_${todayKey}`;
     if (sessionStorage.getItem(sessionKey)) return;
-    sessionStorage.setItem(sessionKey, "1");
 
     const isMobile = window.innerWidth < 768;
     await setDoc(
@@ -189,6 +188,8 @@ export async function trackVisit(): Promise<void> {
       },
       { merge: true }
     );
+    // Tandai sudah tercatat hanya jika penyimpanan ke Firestore berhasil
+    sessionStorage.setItem(sessionKey, "1");
   } catch (err) {
     console.warn("Analytics trackVisit skipped:", err);
   }
