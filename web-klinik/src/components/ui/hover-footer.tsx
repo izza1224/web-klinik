@@ -413,8 +413,15 @@ export function HoverFooter({ settings = defaultSettings }: { settings?: SiteSet
         </div>
       </div>
 
-      {/* Text Hover Effect Animasi Kudus - Ukuran besar & posisi pas persis seperti contoh 21st.dev */}
-      <div className="flex h-[24rem] sm:h-[28rem] lg:h-[30rem] -mt-32 sm:-mt-40 lg:-mt-44 -mb-20 sm:-mb-28 lg:-mb-32 items-center justify-center pointer-events-auto select-none overflow-hidden max-w-7xl mx-auto px-4">
+      {/* Teks KUDUS khusus mobile: rapi, tegas, tanpa ruang kosong berlebihan */}
+      <div className="sm:hidden relative z-10 flex items-center justify-center px-4 pb-6 pt-1 select-none pointer-events-none">
+        <span className="text-[4.25rem] leading-none font-black uppercase tracking-[0.14em] bg-gradient-to-b from-teal-300/60 via-cyan-400/35 to-slate-900/10 bg-clip-text text-transparent">
+          Kudus
+        </span>
+      </div>
+
+      {/* Text Hover Effect Animasi Kudus (Desktop / Tablet) */}
+      <div className="hidden sm:flex h-[20rem] md:h-[26rem] lg:h-[30rem] -mt-24 md:-mt-36 lg:-mt-44 -mb-16 md:-mb-24 lg:-mb-32 items-center justify-center pointer-events-auto select-none overflow-hidden max-w-7xl mx-auto px-4">
         <TextHoverEffect text="Kudus" className="z-10 w-full" />
       </div>
 
